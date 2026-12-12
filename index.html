@@ -67,9 +67,8 @@ body:not(.t0) nav{margin-top:22px}
 .t2 #scene>.sentence,.t2 #scene>.tray{animation-delay:0s!important}
 .t1 .tray div button{min-height:105px}
 #types{flex-wrap:wrap}
-.t3,.t4{background:linear-gradient(150deg,#fffaf0,#efe6ff);color:#372354}
-.t4{background:linear-gradient(150deg,#fff9df,#cff3ea)}
-.gamebar,.deck,.compare{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:14px auto}
+.t3{background:linear-gradient(150deg,#fffaf0,#efe6ff);color:#372354}
+.gamebar,.deck{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:14px auto}
 .gamebar button,#games>button{background:#573297;color:white;padding:8px 16px}
 .deck{max-width:900px;gap:clamp(5px,1vw,12px)}
 .tile{width:15%;aspect-ratio:1.34;position:relative;background:linear-gradient(145deg,#a059dc,#762db4);border:2px solid #ffffff94;box-shadow:0 4px #58258b;border-radius:10px;overflow:hidden;padding:0;color:#ffffff64;font-size:clamp(22px,4vw,46px);transition:transform .22s}
@@ -78,17 +77,18 @@ body:not(.t0) nav{margin-top:22px}
 .tile.face img{opacity:1}
 .tile:disabled{border-color:#18a378;box-shadow:0 3px #148163;cursor:default}
 .tile:disabled:after{content:'✓';position:absolute;left:0;top:0;background:#137458;color:white;font-size:16px;padding:1px 6px;transform:scaleX(-1)}
-.compare{flex-wrap:nowrap;max-width:950px}
-.panel{position:relative;width:49%;cursor:crosshair;user-select:none;container-type:inline-size;box-shadow:0 5px 12px #13364233;border-radius:12px}
-.panel img{margin:0;width:100%;aspect-ratio:1.22;object-fit:cover}
-.panel span{display:grid;place-items:center;position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);font-size:8cqw;border-radius:50%;filter:drop-shadow(0 2px 2px #39250f77)}
-.panel .ring{outline:3px solid #40ffab;box-shadow:0 0 0 5px #124635}
-#games>p:last-child{font: bold 21px Georgia;margin:18px auto;max-width:720px}
-@media(max-width:640px){.tile{width:23%;aspect-ratio:1}.compare{gap:6px}.panel span{font-size:10cqw}.gamebar{font-size:13px;gap:5px}.gamebar button{padding:8px 11px}#types{gap:7px;margin:16px auto}}
+@media(max-width:640px){.tile{width:23%;aspect-ratio:1}.gamebar{font-size:13px;gap:5px}.gamebar button{padding:8px 11px}#types{gap:7px;margin:16px auto}}
+.deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:min(900px,86vh);gap:clamp(6px,1vw,12px)}
+.tile{width:100%;color:white;font-weight:850;font-size:clamp(26px,5.5vw,54px);font-variant-numeric:tabular-nums;text-shadow:0 2px 3px #491576}
+.tile.face span{visibility:hidden}
+.t3 h1{font-size:clamp(28px,4vw,42px)}
+.t3 #types{margin:12px auto}
+.t3 #score{margin-bottom:6px}
+@media(max-width:640px){.deck{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}}
 </style>
 <main>
 <header><span>✦ The Shepherd’s Call</span><span id="count"></span></header>
-<section id="home"><div id="types"><button onclick="select(0)">Type 1 · 1–6</button><button onclick="select(1)">Type 2 · 7–12</button><button onclick="select(2)">Type 3 · 13–19</button><button onclick="select(3)">Picture Pairs</button><button onclick="select(4)">Spot the Difference</button></div><h1 id="heading"></h1><p id="hint">Choose a gate to discover a verse</p><div id="grid"></div><div id="games" hidden></div></section>
+<section id="home"><div id="types"><button onclick="select(0)">Type 1 · 1–6</button><button onclick="select(1)">Type 2 · 7–12</button><button onclick="select(2)">Type 3 · 13–19</button><button onclick="select(3)">Picture Pairs</button></div><h1 id="heading"></h1><p id="hint">Choose a gate to discover a verse</p><div id="grid"></div><div id="games" hidden></div></section>
 <section hidden id="story"><h1 id="title"></h1><div id="scene"></div>
 <nav><button id="prev">← Previous</button><button id="back">Menu</button><button id="next">Next →</button></nav></section>
 </main>
@@ -161,14 +161,14 @@ function select(t){
  games(t);
 }
 function group(n){return n<6?0:n<12?1:2}
-let flipTimer, round=0, level=0;
+let flipTimer, round=0;
 function games(t){
  clearTimeout(flipTimer);
  get('games').hidden=t<3;get('grid').hidden=t>=3;
  if(t<3)return;
- get('heading').textContent=t===3?'Find the pairs':'Spot the difference';
- get('hint').textContent=t===3?'Turn over two cards. Find all 10 identical picture pairs.':'Find five changes. Tap each difference in either picture.';
- if(t===3)memory();else spot();
+ get('heading').textContent='Find the pairs';
+ get('hint').textContent='Call out two numbers. Tap the cards to find matching pictures!';
+ memory();
 }
 function gameBar(){
  get('games').innerHTML='<div class="gamebar"><button id="last">←</button><span id="level"></span><button id="more">→</button><button id="restart">Restart</button></div><p role="status" id="score"></p><div id="board"></div>';
@@ -188,12 +188,12 @@ function memory(){
  score();
  deck.forEach((id,i)=>{
  const card=document.createElement('button');card.className='tile';
- card.innerHTML='<span>✦</span><img alt="" draggable="false" src="'+pictures[id]+'">';
+ card.innerHTML='<span>'+(i+1)+'</span><img alt="" draggable="false" src="'+pictures[id]+'">';
  const hide=()=>{card.classList.remove('face');card.ariaLabel='Card '+(i+1)};
  hide();
  card.onclick=()=>{
  if(busy||card.disabled||first?.card===card)return;
- card.classList.add('face');card.ariaLabel=verses[Math.floor(id/3)][2].split('|')[id%3];
+ card.classList.add('face');card.ariaLabel="Card "+(i+1)+", "+verses[Math.floor(id/3)][2].split('|')[id%3];
  if(!first){first={card,id,hide};return}
  moves++;
  if(first.id===id){
@@ -207,46 +207,6 @@ function memory(){
  board.append(card)
  })
 }
-function spot(){
- gameBar();
- const id=level*3+[2,3,7,10,13,16,19,22,26,28,30,33,38,41,44,45,49,52,55][level]%3;
- const board=get('board');board.className='compare';
- get('level').textContent=verses[level][0]+' · '+(level+1)+'/19';
- get('last').onclick=()=>{level=(level+18)%19;spot()};
- get('more').onclick=()=>{level=(level+1)%19;spot()};
- get('restart').onclick=spot;
- const found=new Set(),icons=['🦋','🌼','🍃','⭐','🐞','🪶','🌸','🐦','🍎','🌿'];
- const points=[[14,15],[47,12],[84,18],[13,49],[86,51],[18,83],[51,87],[83,82]];
- const changes=points.map((_,i)=>(level*3+i*3)%8).slice(0,5);
- get('score').textContent='0 / 5 found';
- const panels=[0,1].map(side=>{
- const panel=document.createElement('div');panel.className='panel';
- panel.innerHTML='<img draggable="false" alt="'+verses[level][0]+' picture '+(side+1)+'" src="'+pictures[id]+'">';
- points.forEach(([x,y],i)=>{
- const item=document.createElement('span');item.style.left=x+'%';item.style.top=y+'%';
- const changed=changes.indexOf(i);
- let icon=icons[(level+i)%10];
- if(changed>=0&&side===changed%2)icon=changed<3?'':icons[(level+i+5)%10];
- item.textContent=icon;panel.append(item)
- });
- panel.onclick=e=>{
- const r=panel.getBoundingClientRect(),x=100*(e.clientX-r.left)/r.width,y=100*(e.clientY-r.top)/r.height;
- const k=changes.find(i=>Math.hypot(x-points[i][0],(y-points[i][1])*.82)<10);
- if(found.size===5)return;
- if(k===undefined){get('score').textContent=found.size+' / 5 found · Try another spot';return}
- found.add(k);
- panels.forEach(p=>p.children[k+1].classList.add('ring'));
- get('score').textContent=found.size===5?'Well done! You found all five.':found.size+' / 5 found';
- if(found.size===5){hint.textContent='Next picture →';hint.onclick=get('more').onclick}
- };
- board.append(panel);return panel
- });
- const hint=document.createElement('button');hint.textContent='Show a hint';
- hint.onclick=()=>{const k=changes.find(i=>!found.has(i));panels.forEach(p=>p.children[k+1].animate([{background:'#ffdf67bb'},{background:'transparent'}],{duration:800,iterations:2}))};
- get('games').append(hint);
- const line=document.createElement('p');line.textContent=verses[level][1];get('games').append(line)
-}
-
 select(0);
 function play(n,labels){
  const area=get('scene'), items=[0,1,2],order=Math.random()<.5?[1,2,0]:[2,0,1];
